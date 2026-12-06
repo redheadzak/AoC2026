@@ -413,8 +413,6 @@ def run_command_stack(current_list: list, running: int, depth: int):
 
 run_command_stack([], 0, 0)
 
-#for i in possible:
-#    print(f'\t{i}: {len(possible[i])}')
 print(f'{possible[1]}')
 t = 0
 for c in possible[1]:
@@ -424,6 +422,8 @@ print()
 print(f'---Total: {sum(possible)} | {data[1]} | {"PASS" if sum(possible) == data[1] else "FAIL"}---')
 elapsed = perf_counter() - start
 print(f"Execution time: {format_duration(elapsed)}")
+
+
 # %% Part 2 (real)
 from time import perf_counter
 
