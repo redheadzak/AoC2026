@@ -397,7 +397,6 @@ def run_command_stack(current_list: list, running: int, depth: int):
 
         if depth > MAX_TRIES:
             raise RuntimeError(f"Search exceeded MAX_TRIES ({MAX_TRIES})")
-            continue
 
         for c in data_list:
             val = command(c, running)
@@ -498,7 +497,6 @@ def run_command_stack(current_list: list, running: int, depth: int):
 
         if depth > MAX_TRIES:
             raise RuntimeError(f"Search exceeded MAX_TRIES ({MAX_TRIES})")
-            continue
 
         for c in data_list:
             val = command(c, running)
