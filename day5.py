@@ -302,6 +302,8 @@ for i, p in sorted(possible.items()):
 print(f'---Total: {sum(possible)}---')
 elapsed = perf_counter() - start
 print(f"Execution time: {format_duration(elapsed)}")
+
+
 # %% Part 2 (Try 3)
 from itertools import product, chain
 from time import perf_counter
