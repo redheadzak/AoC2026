@@ -261,11 +261,9 @@ for k, n in nodes.items():
         corners.append(k)
 
 side = int(len(nodes) ** .5)
-print(f'{len(nodes)} | {side}x{side}')
 
 weights = [{},{},{},{}]
 
-print(corners)
 for i, c in enumerate(corners):
     to_go = set(nodes)
     working = {c}
@@ -283,12 +281,8 @@ for i, c in enumerate(corners):
             to_go.remove(a)
         working = next
 
-final = {}
-for a in weights[0]:
-    final[a] = [weights[i][a] for i in range(4)]
-print([final[jj] for jj in corners])
+
 final_coords = {}
-print(final)
 
 anchor = corners[0]
 
@@ -304,7 +298,10 @@ for key, dis in final.items():
     x = (d_tl + d_bl - (side - 1)) // 2
     y = (d_tl + d_tr - (side - 1)) // 2
     final_coords[key] = (x,y)
-print(final_coords)
+
+
+print(f'{len(nodes)} | {side}x{side}')
+print(f'Corners: {[corners[i] for i in order]}')
 print_grid(final_coords)
 
 elapsed = perf_counter() - start
