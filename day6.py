@@ -237,6 +237,21 @@ def print_grid(grid):
                 print(f'  |  ', end='')
             print()
 
+def translate_terms(p1,p2,p3,pp1,pp2,pp3):
+    uv = (p2[0] - p1[0], p2[1] - p1[1])
+    vv = (p3[0] - p1[0], p3[1] - p1[1])
+
+    uvp = (pp2[0] - pp1[0], pp2[1] - pp1[1])
+    vvp = (pp3[0] - pp1[0], pp3[1] - pp1[1])
+    determinate = uv[0] * vv[1] - uv[1] * vv[0]
+    a = (uvp[0] * vv[1] - vvp[0] * uv[1]) // determinate
+    b = (vvp[0] * uv[0] - uvp[0] * vv[0]) // determinate
+    c = (uvp[1] * vv[1] - vvp[1] * uv[1]) // determinate
+    d = (vvp[1] * uv[0] - uvp[1] * vv[0]) // determinate
+    t = (pp1[0] - (a * p1[0] + b * p1[1]),
+         pp1[1] - (c * p1[0] + d * p1[1]))
+    return {'a': a,'b': b,'c': c,'d': d,'t': t}
+
 coords_start = {'1': (11,20), '2': (10,22), '3': (12,20)}
 
 nodes = {}
@@ -281,6 +296,9 @@ for i, c in enumerate(corners):
             to_go.remove(a)
         working = next
 
+final = {}
+for a in weights[0]:
+    final[a] = [weights[i][a] for i in range(4)]
 
 final_coords = {}
 
@@ -292,6 +310,7 @@ opposite_i = max(
 )
 adjacent = [i for i in range(4) if i not in (0, opposite_i)]
 order = [0, adjacent[0], adjacent[1], opposite_i]
+
 for key, dis in final.items():
     d_tl, d_tr, d_bl, d_br = [dis[i] for i in order]
 
@@ -303,13 +322,25 @@ for key, dis in final.items():
 print(f'{len(nodes)} | {side}x{side}')
 print(f'Corners: {[corners[i] for i in order]}')
 print_grid(final_coords)
+print(coords_start)
+
+t = translate_terms(final_coords['1'],
+                    final_coords['2'],
+                    final_coords['3'],
+                    coords_start['1'],
+                    coords_start['2'],
+                    coords_start['3'])
+
+new_point = (t['a'] * final_coords['7'][0] + t['b'] * final_coords['7'][1] + t['t'][0],
+             t['c'] * final_coords['7'][0] + t['d'] * final_coords['7'][1] + t['t'][1])
+
+print(new_point)
 
 elapsed = perf_counter() - start
 print(f"Execution time: {format_duration(elapsed)}")
 
 
 # %% Part 2 (real)
-
 from time import perf_counter
 
 def format_duration(seconds):
@@ -337,8 +368,6 @@ def format_duration(seconds):
     return " ".join(parts) if parts else "0 ns"
 
 start = perf_counter()
-
-import numpy as np
 
 data = ''
 with open('data/day6', 'r') as file:
@@ -370,6 +399,21 @@ def print_grid(grid):
                 print(f'  |  ', end='')
             print()
 
+def translate_terms(p1,p2,p3,pp1,pp2,pp3):
+    uv = (p2[0] - p1[0], p2[1] - p1[1])
+    vv = (p3[0] - p1[0], p3[1] - p1[1])
+
+    uvp = (pp2[0] - pp1[0], pp2[1] - pp1[1])
+    vvp = (pp3[0] - pp1[0], pp3[1] - pp1[1])
+    determinate = uv[0] * vv[1] - uv[1] * vv[0]
+    a = (uvp[0] * vv[1] - vvp[0] * uv[1]) // determinate
+    b = (vvp[0] * uv[0] - uvp[0] * vv[0]) // determinate
+    c = (uvp[1] * vv[1] - vvp[1] * uv[1]) // determinate
+    d = (vvp[1] * uv[0] - uvp[1] * vv[0]) // determinate
+    t = (pp1[0] - (a * p1[0] + b * p1[1]),
+         pp1[1] - (c * p1[0] + d * p1[1]))
+    return {'a': a,'b': b,'c': c,'d': d,'t': t}
+
 coords_start = {'1': (47,30), '2': (29,59), '3': (56,35)}
 
 nodes = {}
@@ -394,11 +438,9 @@ for k, n in nodes.items():
         corners.append(k)
 
 side = int(len(nodes) ** .5)
-print(f'{len(nodes)} | {side}x{side}')
 
 weights = [{},{},{},{}]
 
-print(corners)
 for i, c in enumerate(corners):
     to_go = set(nodes)
     working = {c}
@@ -419,44 +461,43 @@ for i, c in enumerate(corners):
 final = {}
 for a in weights[0]:
     final[a] = [weights[i][a] for i in range(4)]
-print([final[jj] for jj in corners])
+
 final_coords = {}
-for c in corners:
-    j = index_to_remove(final[c])
-    matrixs = {}
-    drop_index = j
-    a = np.array(final[c][:drop_index] + final[c][drop_index + 1:])
-    print(a, end =' ')
-    for b, v in final.items():
-        matrixs[b] = int(np.dot(a, np.array(v[:drop_index] + v[drop_index + 1:])))
 
-    sorted_dict = sorted(matrixs, key=matrixs.get, reverse=True)
-    #print(matrixs)
-    final_coords[c] = {}
-    side = int(len(nodes) ** .5)
-    i = 0
-    for x in range(side):
-        for y in range(side):
-            final_coords[c][sorted_dict[i]] = (x,y)
-            i += 1
-print()
+anchor = corners[0]
 
-print_grid(final_coords[corners[0]])
+opposite_i = max(
+    range(len(corners)),
+    key=lambda i: final[anchor][i]
+)
+adjacent = [i for i in range(4) if i not in (0, opposite_i)]
+order = [0, adjacent[0], adjacent[1], opposite_i]
 
-dx=0
-dy=0
-cc = 'c'
-temp_c = [c for c in coords_start]
-for c in corners:
-    dx = final_coords[c]['1'][0] - coords_start['1'][0]
-    dy = final_coords[c]['1'][1] - coords_start['1'][1]
-    if final_coords[c]['2'][0] - coords_start['2'][0] == dx and final_coords[c]['2'][1] - coords_start['2'][1] == dy \
-        and final_coords[c]['3'][0] - coords_start['3'][0] == dx and final_coords[c]['3'][1] - coords_start['3'][1] == dy:
-            cc = c
-            break
+for key, dis in final.items():
+    d_tl, d_tr, d_bl, d_br = [dis[i] for i in order]
+
+    x = (d_tl + d_bl - (side - 1)) // 2
+    y = (d_tl + d_tr - (side - 1)) // 2
+    final_coords[key] = (x,y)
 
 
-to_find = '2026'
-print((final_coords[cc][to_find][0] - dx, final_coords[cc][to_find][1] - dy))
+print(f'{len(nodes)} | {side}x{side}')
+print(f'Corners: {[corners[i] for i in order]}')
+print_grid(final_coords)
+print(coords_start)
+
+t = translate_terms(final_coords['1'],
+                    final_coords['2'],
+                    final_coords['3'],
+                    coords_start['1'],
+                    coords_start['2'],
+                    coords_start['3'])
+
+lookup = '2026'
+new_point = (t['a'] * final_coords[lookup][0] + t['b'] * final_coords[lookup][1] + t['t'][0],
+             t['c'] * final_coords[lookup][0] + t['d'] * final_coords[lookup][1] + t['t'][1])
+
+print(new_point)
+
 elapsed = perf_counter() - start
 print(f"Execution time: {format_duration(elapsed)}")
