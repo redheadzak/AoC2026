@@ -282,14 +282,4 @@ for node in pruned_nodes:
 
 print(nodes['X'])
 
-#img = Image.new("RGB", (edge[0] - zero[0], edge[1] - zero[1]), color="black")
-#draw = ImageDraw.Draw(img)
-#draw.point(normalize, fill="white")
-#img.save("data/day7.png")
-
-#for x in range(edge[0] - zero[0]):
-#    for y in range(edge[1] - zero[1]):
-#        print(f'{"*" if (x + zero[0], y + zero[1]) in grid else " "}', end='')
-#    print()
-
 
